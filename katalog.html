@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katalog Kandidat - Karya Mitra Sejahtera (Demo Rivenhold)</title>
+<meta name="description" content="Demo katalog kandidat tenaga kerja dengan filter kategori dan lokasi, oleh Rivenhold. Data fiktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<div class="demo-strip">Demo oleh Rivenhold &middot; nama perusahaan &amp; data kandidat fiktif</div>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Karya Mitra Sejahtera, beranda">
+      <svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1 32 6v12c0 9.5-6.3 15.8-15 19C8.3 33.8 2 27.5 2 18V6z" fill="#8C1D2C"/><path d="M17 5.5 28 9.3V18c0 7-4.4 11.9-11 14.6C10.4 29.9 6 25 6 18V9.3z" fill="none" stroke="#E9D9B4" stroke-width="1.2"/><text x="17" y="22.5" text-anchor="middle" font-family="Georgia,serif" font-size="10" fill="#FAF8F3">KMS</text></svg>
+      <span><b>Karya Mitra Sejahtera</b><small>Penyalur Tenaga Kerja</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Menu"><a href="index.html#tentang">Tentang</a><a href="katalog.html" class="active">Katalog</a><a href="admin.html">Panel Admin</a></nav>
+    <a class="btn sm line" href="https://wa.me/6289678575754" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+</header>
+
+<section class="pagehead">
+  <div class="wrap">
+    <span class="eyebrow">Katalog kandidat</span>
+    <h1 style="font-size:clamp(2rem,4.5vw,3.25rem)">Cari kandidat sesuai kebutuhan Anda</h1>
+    <p>Gunakan filter kategori, lokasi, atau kata kunci. Klik kartu kandidat untuk melihat detail pengalaman dan keahliannya.</p>
+  </div>
+</section>
+
+<div class="wrap admin-wrap">
+  <div class="toolbar">
+    <select id="fKategori" aria-label="Filter kategori"><option value="">Semua kategori</option></select>
+    <select id="fLokasi" aria-label="Filter lokasi"><option value="">Semua lokasi</option></select>
+    <input type="text" id="fCari" placeholder="Cari posisi atau keahlian...">
+    <span class="spacer"></span>
+    <span class="hint" id="countInfo" style="margin:0"></span>
+  </div>
+  <div class="kgrid" id="kgrid"></div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="cols">
+      <div><h3>Karya Mitra Sejahtera</h3><p>Jl. Contoh Raya No. 20, Jakarta Selatan (alamat fiktif).<br>Senin - Sabtu, 08.00 - 17.00 WIB</p></div>
+      <div><h3>Tentang demo ini</h3><p>Contoh katalog kandidat buatan Rivenhold, dengan filter dan detail per kandidat. Semua nama dan data fiktif.</p></div>
+      <div><h3>Mau sistem seperti ini?</h3><p>Rivenhold membuat website dan sistem untuk bisnis. <a href="https://wa.me/6289678575754?text=Halo%20Rivenhold%2C%20saya%20lihat%20demo%20katalog%20tenaga%20kerja" target="_blank" rel="noopener">Konsultasi gratis lewat WhatsApp</a>.</p></div>
+    </div>
+    <div class="fine"><span>Demo oleh Rivenhold &middot; nama perusahaan &amp; data kandidat fiktif</span><span>&nbsp;</span></div>
+  </div>
+</footer>
+<script src="script.js"></script>
+<script>
+const list = rhLoad();
+const kategoriSet = [...new Set(list.map((x) => x.kategori))].sort();
+const lokasiSet = [...new Set(list.map((x) => x.lokasi))].sort();
+document.getElementById("fKategori").innerHTML += kategoriSet.map((k) => '<option value="' + rhEsc(k) + '">' + rhEsc(k) + "</option>").join("");
+document.getElementById("fLokasi").innerHTML += lokasiSet.map((l) => '<option value="' + rhEsc(l) + '">' + rhEsc(l) + "</option>").join("");
+
+function statusLabel(s) {
+  return { Tersedia: "Tersedia", Proses: "Proses Penempatan", Ditempatkan: "Sudah Ditempatkan", NonAktif: "Non-aktif" }[s] || s;
+}
+
+function render() {
+  const kat = document.getElementById("fKategori").value;
+  const lok = document.getElementById("fLokasi").value;
+  const q = document.getElementById("fCari").value.trim().toLowerCase();
+  let data = list.filter((x) => x.status !== "NonAktif");
+  if (kat) data = data.filter((x) => x.kategori === kat);
+  if (lok) data = data.filter((x) => x.lokasi === lok);
+  if (q) data = data.filter((x) => (x.posisi + " " + x.skills.join(" ")).toLowerCase().includes(q));
+
+  document.getElementById("countInfo").textContent = data.length + " kandidat ditemukan";
+  const grid = document.getElementById("kgrid");
+  if (data.length === 0) { grid.innerHTML = '<div class="empty">Tidak ada kandidat untuk filter ini.</div>'; return; }
+  grid.innerHTML = data.map((x) =>
+    '<button type="button" class="kcard" data-id="' + rhEsc(x.id) + '">' +
+      '<div class="avatar">' + rhInitials(x.nama) + '</div>' +
+      '<h3>' + rhEsc(x.posisi) + '</h3>' +
+      '<div class="cat">' + rhEsc(x.kategori) + '</div>' +
+      '<div class="meta">' + rhEsc(x.lokasi) + ' &middot; ' + rhEsc(x.pengalaman) + ' pengalaman</div>' +
+      '<div class="skills">' + x.skills.slice(0, 3).map((s) => "<span>" + rhEsc(s) + "</span>").join("") + '</div>' +
+    '</button>'
+  ).join("");
+  document.querySelectorAll(".kcard").forEach((btn) => btn.addEventListener("click", () => openModal(btn.getAttribute("data-id"))));
+}
+
+function openModal(id) {
+  const x = list.find((k) => k.id === id);
+  if (!x) return;
+  const wa = "https://wa.me/6289678575754?text=" + encodeURIComponent("Halo, saya tertarik dengan kandidat " + x.posisi + " (" + x.id + ") di katalog demo Rivenhold.");
+  document.getElementById("modalBody").innerHTML =
+    '<button class="close" id="modalClose" aria-label="Tutup">&times;</button>' +
+    '<div class="avatar">' + rhInitials(x.nama) + '</div>' +
+    '<h3 style="font-size:22px">' + rhEsc(x.posisi) + '</h3>' +
+    '<div class="cat" style="margin-top:4px">' + rhEsc(x.kategori) + '</div>' +
+    '<p style="margin-top:14px;color:var(--muted)">' + rhEsc(x.bio) + '</p>' +
+    '<div class="skills">' + x.skills.map((s) => "<span>" + rhEsc(s) + "</span>").join("") + '</div>' +
+    '<dl>' +
+      '<dt>Lokasi</dt><dd>' + rhEsc(x.lokasi) + '</dd>' +
+      '<dt>Usia</dt><dd>' + rhEsc(x.usia) + ' tahun</dd>' +
+      '<dt>Pengalaman</dt><dd>' + rhEsc(x.pengalaman) + '</dd>' +
+      '<dt>Status</dt><dd><span class="badge ' + rhEsc(x.status) + '">' + statusLabel(x.status) + '</span></dd>' +
+    '</dl>' +
+    '<a class="btn" style="margin-top:24px;width:100%" href="' + wa + '" target="_blank" rel="noopener">Hubungi via WhatsApp</a>';
+  document.getElementById("modalBg").classList.add("show");
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+}
+function closeModal() { document.getElementById("modalBg").classList.remove("show"); }
+document.getElementById("modalBg").addEventListener("click", (e) => { if (e.target.id === "modalBg") closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+document.getElementById("fKategori").addEventListener("change", render);
+document.getElementById("fLokasi").addEventListener("change", render);
+document.getElementById("fCari").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
