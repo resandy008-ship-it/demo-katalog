@@ -2,162 +2,276 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel Admin - Karya Mitra Sejahtera (Demo Rivenhold)</title>
-<meta name="description" content="Demo panel admin kelola kandidat, galeri, dan konten beranda, oleh Rivenhold. Data fiktif.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEMO - Panel Admin | PT Contoh Karya Mandiri</title>
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
-<div class="demo-strip">Demo oleh Rivenhold &middot; nama perusahaan &amp; data kandidat fiktif</div>
+<div class="demo-strip">DEMO - panel admin tiruan, data tersimpan di browser Anda sendiri (localStorage), tidak terkirim ke mana pun</div>
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="index.html" aria-label="Karya Mitra Sejahtera, beranda">
-      <svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><path d="M17 1 32 6v12c0 9.5-6.3 15.8-15 19C8.3 33.8 2 27.5 2 18V6z" fill="#8C1D2C"/><path d="M17 5.5 28 9.3V18c0 7-4.4 11.9-11 14.6C10.4 29.9 6 25 6 18V9.3z" fill="none" stroke="#E9D9B4" stroke-width="1.2"/><text x="17" y="22.5" text-anchor="middle" font-family="Georgia,serif" font-size="10" fill="#FAF8F3">KMS</text></svg>
-      <span><b>Karya Mitra Sejahtera</b><small>Penyalur Tenaga Kerja</small></span>
+    <a href="index.html" class="brand">
+      <span class="crest">CK</span>
+      <span><b>Contoh Karya Mandiri</b><small>Penyalur Tenaga Kerja (DEMO)</small></span>
     </a>
-    <nav class="nav-links" aria-label="Menu"><a href="katalog.html">Katalog</a><a href="admin.html" class="active">Panel Admin</a></nav>
-    <a class="btn sm line" href="katalog.html">Lihat Katalog</a>
+    <nav class="nav-links">
+      <a href="index.html">Beranda</a>
+      <a href="katalog.html">Katalog Kandidat</a>
+      <a href="admin.html" class="active">Admin Demo</a>
+    </nav>
+    <button class="btn sm line" id="btn-logout" style="display:none">Keluar</button>
   </div>
 </header>
 
-<section class="pagehead">
-  <div class="wrap">
-    <span class="eyebrow">Panel admin</span>
-    <h1 style="font-size:clamp(2rem,4.5vw,3.25rem)">Kelola kandidat, galeri &amp; konten</h1>
-    <p>Yang dilihat admin: daftar kandidat dan statusnya, galeri foto kegiatan, dan konten halaman beranda. Ubah status kandidat langsung dari tabel.</p>
+<div class="wrap login-box" id="login-box">
+  <div class="panel">
+    <h2>Masuk Admin (demo)</h2>
+    <p class="note">Login tiruan untuk mencoba panel admin. Tidak ada data yang benar-benar dikirim ke server.</p>
+    <form id="form-login">
+      <div class="field"><label for="user">Username</label><input type="text" id="user" placeholder="admin"></div>
+      <div class="field"><label for="pass">Password</label><input type="text" id="pass" placeholder="demo123"></div>
+      <div class="field error" id="login-error">Username atau password demo salah. Coba admin / demo123.</div>
+      <div class="submit"><button class="btn" type="submit" style="width:100%">Masuk</button></div>
+    </form>
+    <div class="demo-cred">Kredensial demo: <b>admin</b> / <b>demo123</b></div>
   </div>
-</section>
+</div>
 
-<div class="wrap admin-wrap">
-  <div class="stats" id="statGrid"></div>
-
-  <div class="block">
-    <h3>Daftar kandidat</h3>
-    <div class="toolbar">
-      <select id="filterStatus" aria-label="Filter status"><option value="">Semua status</option><option value="Tersedia">Tersedia</option><option value="Proses">Proses Penempatan</option><option value="Ditempatkan">Sudah Ditempatkan</option><option value="NonAktif">Non-aktif</option></select>
-      <select id="filterKategori" aria-label="Filter kategori"><option value="">Semua kategori</option></select>
-      <span class="spacer"></span>
-      <button class="btn sm" id="exportBtn">Unduh CSV</button>
-      <button class="btn sm line" id="addBtn">+ Tambah Kandidat</button>
+<div id="dashboard" style="display:none">
+  <header class="pagehead">
+    <div class="wrap">
+      <span class="eyebrow">Panel admin (demo)</span>
+      <h1>Kelola kandidat &amp; galeri</h1>
+      <p>Tambah, ubah, atau hapus kandidat dan foto galeri. Semua perubahan tersimpan di browser ini saja (localStorage), aman untuk dicoba-coba.</p>
     </div>
-    <div class="table-wrap">
-      <table class="table" id="dataTable">
-        <thead><tr><th>ID</th><th class="stick">Posisi</th><th>Kategori</th><th>Lokasi</th><th>Status</th></tr></thead>
-        <tbody id="dataBody"></tbody>
-      </table>
-    </div>
-    <p class="hint">Di sistem sungguhan, panel ini hanya bisa dibuka admin yang login, dan "Tambah Kandidat" menyimpan ke database beserta unggah foto. Di demo, data tersimpan di browser Anda saja.</p>
-  </div>
+  </header>
 
-  <div class="block">
-    <h3>Galeri foto</h3>
-    <div class="toolbar"><button class="btn sm line" id="galUpload">+ Unggah Foto</button></div>
-    <div class="kgrid" style="grid-template-columns:repeat(4,1fr)">
-      <div class="kcard" style="cursor:default;text-align:center;color:var(--muted)">Lokasi Penempatan 1</div>
-      <div class="kcard" style="cursor:default;text-align:center;color:var(--muted)">Lokasi Penempatan 2</div>
-      <div class="kcard" style="cursor:default;text-align:center;color:var(--muted)">Pelatihan Kandidat</div>
-      <div class="kcard" style="cursor:default;text-align:center;color:var(--muted)">Kegiatan Kantor</div>
-    </div>
-    <p class="hint">Mockup tampilan saja. Di sistem sungguhan, admin bisa unggah dan hapus foto galeri yang tampil di halaman beranda.</p>
-  </div>
+  <section class="section tight">
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat"><div class="n" id="st-total">0</div><div class="l">Total Kandidat</div></div>
+        <div class="stat"><div class="n" id="st-tersedia">0</div><div class="l">Tersedia</div></div>
+        <div class="stat"><div class="n" id="st-proses">0</div><div class="l">Proses Penempatan</div></div>
+        <div class="stat"><div class="n" id="st-tidak">0</div><div class="l">Tidak Tersedia</div></div>
+      </div>
 
-  <div class="block">
-    <h3>Konten halaman beranda</h3>
-    <div class="table-wrap"><table class="table" style="min-width:560px">
-      <thead><tr><th>Bagian</th><th>Isi saat ini</th><th></th></tr></thead>
-      <tbody>
-        <tr><td>Judul hero</td><td>Kandidat siap kerja, terverifikasi dan siap ditempatkan.</td><td><button class="btn sm line">Edit</button></td></tr>
-        <tr><td>Nomor WhatsApp</td><td>+62 896-7857-5754</td><td><button class="btn sm line">Edit</button></td></tr>
-        <tr><td>Daftar layanan</td><td>4 layanan ditampilkan di beranda</td><td><button class="btn sm line">Edit</button></td></tr>
-      </tbody>
-    </table></div>
-    <p class="hint">Mockup tampilan saja. Di sistem sungguhan, admin bisa mengubah teks ini tanpa minta bantuan developer.</p>
+      <div class="block">
+        <div class="toolbar">
+          <h2 style="margin:0">Daftar Kandidat</h2>
+          <div class="spacer"></div>
+          <button class="btn sm" id="btn-tambah">+ Tambah Kandidat</button>
+          <button class="btn sm line" id="btn-reset">Kembalikan data demo awal</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Kode</th><th>Nama</th><th>Kategori</th><th>Usia</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="tbody-kandidat"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Galeri Foto (ilustrasi)</h2>
+        <p class="note">Gambar di sini ilustrasi/placeholder, bukan foto asli. Admin bisa menambah atau menghapus untuk mencoba fiturnya.</p>
+        <div class="gallery-admin" id="gallery-admin">
+          <label class="gal-add">+ Tambah foto<input type="file" id="gal-input" accept="image/*" class="sr"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3 id="modal-title">Tambah Kandidat</h3>
+    <form id="form-kandidat">
+      <input type="hidden" id="m-id">
+      <div class="field"><label>Nama</label><input type="text" id="m-nama" required></div>
+      <div class="grid2">
+        <div class="field"><label>Kategori</label><select id="m-kategori"></select></div>
+        <div class="field"><label>Status</label><select id="m-status"></select></div>
+        <div class="field"><label>Usia</label><input type="text" id="m-usia" inputmode="numeric" required></div>
+        <div class="field"><label>Pengalaman (tahun)</label><input type="text" id="m-pengalaman" inputmode="numeric" required></div>
+      </div>
+      <div class="field"><label>Domisili</label><input type="text" id="m-domisili" required></div>
+      <div class="field"><label>Keahlian (pisahkan dengan koma)</label><input type="text" id="m-keahlian"></div>
+      <div class="field"><label>Deskripsi singkat</label><textarea id="m-deskripsi"></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn line sm" id="btn-batal">Batal</button>
+        <button type="submit" class="btn sm">Simpan</button>
+      </div>
+    </form>
   </div>
 </div>
 
 <footer class="footer">
   <div class="wrap">
-    <div class="cols">
-      <div><h3>Karya Mitra Sejahtera</h3><p>Jl. Contoh Raya No. 20, Jakarta Selatan (alamat fiktif).<br>Senin - Sabtu, 08.00 - 17.00 WIB</p></div>
-      <div><h3>Tentang demo ini</h3><p>Contoh panel admin buatan Rivenhold untuk kelola kandidat, galeri, dan konten beranda. Semua nama dan data fiktif.</p></div>
-      <div><h3>Mau sistem seperti ini?</h3><p>Rivenhold membuat website dan sistem untuk bisnis. <a href="https://wa.me/6289678575754?text=Halo%20Rivenhold%2C%20saya%20lihat%20demo%20katalog%20tenaga%20kerja" target="_blank" rel="noopener">Konsultasi gratis lewat WhatsApp</a>.</p></div>
+    <div class="fine">
+      <span>DEMO &middot; bukan perusahaan nyata</span>
+      <span class="website-oleh">Dibuat oleh Rivenhold</span>
     </div>
-    <div class="fine"><span>Demo oleh Rivenhold &middot; nama perusahaan &amp; data kandidat fiktif</span><span>&nbsp;</span></div>
   </div>
 </footer>
-<script src="script.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
 <script>
-const STATUSES = ["Tersedia", "Proses", "Ditempatkan", "NonAktif"];
-function statusLabel(s) { return { Tersedia: "Tersedia", Proses: "Proses Penempatan", Ditempatkan: "Sudah Ditempatkan", NonAktif: "Non-aktif" }[s] || s; }
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-function renderStats(list) {
-  const grid = document.getElementById("statGrid");
-  const cards = [
-    ["Total Kandidat", list.length],
-    ["Tersedia", list.filter((x) => x.status === "Tersedia").length],
-    ["Proses Penempatan", list.filter((x) => x.status === "Proses").length],
-    ["Sudah Ditempatkan", list.filter((x) => x.status === "Ditempatkan").length],
-  ];
-  grid.innerHTML = cards.map(([lbl, num]) => '<div class="stat"><div class="n">' + num + '</div><div class="l">' + lbl + '</div></div>').join("");
-}
+if (sessionStorage.getItem("ktk_login") === "1") tampilkanDashboard();
 
-function renderTable() {
-  const all = rhLoad();
-  const fStatus = document.getElementById("filterStatus").value;
-  const fKategori = document.getElementById("filterKategori").value;
-  let list = all.slice();
-  if (fStatus) list = list.filter((x) => x.status === fStatus);
-  if (fKategori) list = list.filter((x) => x.kategori === fKategori);
-
-  renderStats(all);
-
-  const body = document.getElementById("dataBody");
-  if (list.length === 0) { body.innerHTML = '<tr><td colspan="5">Tidak ada data untuk filter ini.</td></tr>'; return; }
-  body.innerHTML = list.map((x) => {
-    const options = STATUSES.map((s) => '<option value="' + s + '"' + (s === x.status ? " selected" : "") + ">" + statusLabel(s) + "</option>").join("");
-    return "<tr>" +
-      "<td><b>" + rhEsc(x.id) + "</b></td>" +
-      '<td class="stick">' + rhEsc(x.posisi) + "</td>" +
-      "<td>" + rhEsc(x.kategori) + "</td>" +
-      "<td>" + rhEsc(x.lokasi) + "</td>" +
-      '<td><select class="status-select ' + rhEsc(x.status) + '" aria-label="Ubah status ' + rhEsc(x.posisi) + '" data-id="' + rhEsc(x.id) + '">' + options + "</select></td>" +
-      "</tr>";
-  }).join("");
-
-  document.querySelectorAll(".status-select").forEach((sel) => {
-    sel.addEventListener("change", () => {
-      const id = sel.getAttribute("data-id");
-      const data = rhLoad();
-      const item = data.find((x) => x.id === id);
-      if (item) { item.status = sel.value; rhSave(data); renderTable(); }
-    });
-  });
-}
-
-const kategoriSet = [...new Set(rhLoad().map((x) => x.kategori))].sort();
-document.getElementById("filterKategori").innerHTML += kategoriSet.map((k) => '<option value="' + rhEsc(k) + '">' + rhEsc(k) + "</option>").join("");
-
-document.getElementById("exportBtn").addEventListener("click", () => {
-  const list = rhLoad();
-  const header = ["ID", "Posisi", "Kategori", "Lokasi", "Usia", "Pengalaman", "Status"];
-  const rows = list.map((x) => [x.id, x.posisi, x.kategori, x.lokasi, x.usia, x.pengalaman, statusLabel(x.status)]);
-  const csv = [header, ...rows].map((r) => r.map((v) => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(",")).join("\r\n");
-  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = "rekap-kandidat-demo.csv";
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+document.getElementById("form-login").addEventListener("submit", e => {
+  e.preventDefault();
+  const u = document.getElementById("user").value.trim();
+  const p = document.getElementById("pass").value.trim();
+  if (u === "admin" && p === "demo123") {
+    sessionStorage.setItem("ktk_login", "1");
+    tampilkanDashboard();
+  } else {
+    document.getElementById("login-error").style.display = "block";
+  }
 });
-document.getElementById("addBtn").addEventListener("click", () => alert("Mockup demo: di sistem sungguhan, tombol ini membuka formulir tambah kandidat beserta unggah foto."));
-document.getElementById("galUpload").addEventListener("click", () => alert("Mockup demo: di sistem sungguhan, tombol ini membuka unggah foto ke galeri beranda."));
+document.getElementById("btn-logout").addEventListener("click", () => {
+  sessionStorage.removeItem("ktk_login");
+  location.reload();
+});
 
-document.getElementById("filterStatus").addEventListener("change", renderTable);
-document.getElementById("filterKategori").addEventListener("change", renderTable);
-renderTable();
+function tampilkanDashboard() {
+  document.getElementById("login-box").style.display = "none";
+  document.getElementById("dashboard").style.display = "block";
+  document.getElementById("btn-logout").style.display = "inline-flex";
+  renderTabel();
+  renderGaleri();
+}
+
+let kandidat = muatKandidat();
+
+function renderTabel() {
+  const tb = document.getElementById("tbody-kandidat");
+  tb.innerHTML = kandidat.map(k => `
+    <tr>
+      <td>${esc(k.kode)}</td>
+      <td>${esc(k.nama)}</td>
+      <td>${esc(k.kategori)}</td>
+      <td>${k.usia}</td>
+      <td><span class="badge" style="background:#EEF1F6">${esc(k.status)}</span></td>
+      <td class="row-actions">
+        <button data-edit="${k.id}">Ubah</button>
+        <button data-hapus="${k.id}" class="danger">Hapus</button>
+      </td>
+    </tr>`).join("");
+  document.getElementById("st-total").textContent = kandidat.length;
+  document.getElementById("st-tersedia").textContent = kandidat.filter(k => k.status === "Tersedia").length;
+  document.getElementById("st-proses").textContent = kandidat.filter(k => k.status === "Proses Penempatan").length;
+  document.getElementById("st-tidak").textContent = kandidat.filter(k => k.status === "Tidak Tersedia").length;
+  tb.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => bukaModal(Number(b.dataset.edit))));
+  tb.querySelectorAll("[data-hapus]").forEach(b => b.addEventListener("click", () => {
+    if (confirm("Hapus kandidat ini dari data demo?")) {
+      kandidat = kandidat.filter(k => k.id !== Number(b.dataset.hapus));
+      simpanKandidat(kandidat);
+      renderTabel();
+    }
+  }));
+}
+
+const selKat = document.getElementById("m-kategori");
+const selSts = document.getElementById("m-status");
+KATEGORI.forEach(k => selKat.insertAdjacentHTML("beforeend", `<option value="${esc(k)}">${esc(k)}</option>`));
+STATUS.forEach(s => selSts.insertAdjacentHTML("beforeend", `<option value="${esc(s)}">${esc(s)}</option>`));
+
+function bukaModal(id) {
+  const k = id ? kandidat.find(x => x.id === id) : null;
+  document.getElementById("modal-title").textContent = k ? "Ubah Kandidat" : "Tambah Kandidat";
+  document.getElementById("m-id").value = k ? k.id : "";
+  document.getElementById("m-nama").value = k ? k.nama : "";
+  selKat.value = k ? k.kategori : KATEGORI[0];
+  selSts.value = k ? k.status : STATUS[0];
+  document.getElementById("m-usia").value = k ? k.usia : "";
+  document.getElementById("m-pengalaman").value = k ? k.pengalaman : "";
+  document.getElementById("m-domisili").value = k ? k.domisili : "";
+  document.getElementById("m-keahlian").value = k ? k.keahlian.join(", ") : "";
+  document.getElementById("m-deskripsi").value = k ? k.deskripsi : "";
+  document.getElementById("modal-bg").classList.add("show");
+}
+document.getElementById("btn-tambah").addEventListener("click", () => bukaModal(null));
+document.getElementById("btn-batal").addEventListener("click", () => document.getElementById("modal-bg").classList.remove("show"));
+document.getElementById("modal-bg").addEventListener("click", e => { if (e.target.id === "modal-bg") e.target.classList.remove("show"); });
+
+document.getElementById("form-kandidat").addEventListener("submit", e => {
+  e.preventDefault();
+  const idVal = document.getElementById("m-id").value;
+  const data = {
+    id: idVal ? Number(idVal) : Date.now(),
+    kode: idVal ? kandidat.find(x => x.id === Number(idVal)).kode : "TK-" + String(Math.floor(Math.random() * 900) + 100),
+    nama: document.getElementById("m-nama").value.trim(),
+    kategori: selKat.value,
+    status: selSts.value,
+    usia: Number(document.getElementById("m-usia").value),
+    pengalaman: Number(document.getElementById("m-pengalaman").value),
+    domisili: document.getElementById("m-domisili").value.trim(),
+    keahlian: document.getElementById("m-keahlian").value.split(",").map(s => s.trim()).filter(Boolean),
+    deskripsi: document.getElementById("m-deskripsi").value.trim(),
+  };
+  if (idVal) {
+    kandidat = kandidat.map(k => k.id === data.id ? data : k);
+  } else {
+    kandidat.push(data);
+  }
+  simpanKandidat(kandidat);
+  renderTabel();
+  document.getElementById("modal-bg").classList.remove("show");
+});
+
+document.getElementById("btn-reset").addEventListener("click", () => {
+  if (confirm("Kembalikan daftar kandidat ke data demo awal? Perubahan Anda di browser ini akan hilang.")) {
+    resetKandidat();
+    kandidat = muatKandidat();
+    renderTabel();
+  }
+});
+
+/* Galeri (ilustrasi) */
+const GALERI_AWAL = [
+  { id: 1, warna: "#1F5C4A", caption: "Ilustrasi: proses wawancara kandidat" },
+  { id: 2, warna: "#0E2240", caption: "Ilustrasi: pelatihan sebelum penempatan" },
+  { id: 3, warna: "#9A6B00", caption: "Ilustrasi: kantor penyalur (fiktif)" },
+];
+function muatGaleri() {
+  const s = localStorage.getItem("ktk_galeri");
+  if (s) { try { return JSON.parse(s); } catch (e) {} }
+  return GALERI_AWAL.slice();
+}
+function simpanGaleri(list) { localStorage.setItem("ktk_galeri", JSON.stringify(list)); }
+let galeri = muatGaleri();
+
+function renderGaleri() {
+  const wrap = document.getElementById("gallery-admin");
+  const addBtn = wrap.querySelector(".gal-add");
+  wrap.querySelectorAll(".gal-item").forEach(el => el.remove());
+  galeri.forEach(g => {
+    const div = document.createElement("div");
+    div.className = "gal-item";
+    const bg = g.dataUrl ? `<img src="${g.dataUrl}" alt="${esc(g.caption)}">` : `<div style="width:100%;height:100%;background:${g.warna}"></div>`;
+    div.innerHTML = bg + `<button class="del" data-del="${g.id}" title="Hapus">&times;</button>`;
+    wrap.insertBefore(div, addBtn);
+  });
+  wrap.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+    galeri = galeri.filter(g => g.id !== Number(b.dataset.del));
+    simpanGaleri(galeri);
+    renderGaleri();
+  }));
+}
+document.getElementById("gal-input").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    galeri.push({ id: Date.now(), dataUrl: reader.result, caption: "Foto baru (demo)" });
+    simpanGaleri(galeri);
+    renderGaleri();
+  };
+  reader.readAsDataURL(file);
+  e.target.value = "";
+});
 </script>
 </body>
 </html>
